@@ -54,8 +54,8 @@ public class S22_Line : MonoBehaviour
     // 선분 ab 위의 t 지점 p
     Vector3 PointOnSegment(Vector3 a, Vector3 b, float t)
     {
-        // A에서 B로 향하는 이동량의 t배를 A에 더함
-        Vector3 p = a + t * (b - a);
+        // TODO: p = (1 − t) × a + t × b 를 코드로 옮김
+        Vector3 p = Vector3.zero;
         return p;
     }
 

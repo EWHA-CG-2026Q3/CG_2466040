@@ -5,8 +5,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace CG.S13Pavilion
-{
 [RequireComponent(typeof(CharacterController))]
 public class SceneWalker : MonoBehaviour
 {
@@ -67,5 +65,4 @@ public class SceneWalker : MonoBehaviour
 
         controller.Move(move * Time.deltaTime);
     }
-}
 }
