@@ -70,7 +70,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d85f27195efa1c54a82ca5e8fb2e4ef6, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SceneWalker
+  m_EditorClassIdentifier: Assembly-CSharp::S13_Pavilion.SceneWalker
   cameraTransform: {fileID: 5814333214496225387}
   moveSpeed: 2.5
   runMultiplier: 2

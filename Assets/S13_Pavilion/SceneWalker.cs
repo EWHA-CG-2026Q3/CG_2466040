@@ -5,64 +5,67 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-[RequireComponent(typeof(CharacterController))]
-public class SceneWalker : MonoBehaviour
+namespace S13_Pavilion
 {
-    public Transform cameraTransform;      // 자식으로 둔 카메라 (눈높이)
-    public float moveSpeed = 2.5f;         // 걷는 속도 (초당 m)
-    public float runMultiplier = 2f;       // Shift를 누르면 곱해지는 배율
-    public float lookSensitivity = 0.1f;   // 마우스 감도
-    public float gravity = -9.8f;
-
-    CharacterController controller;
-    float pitch;          // 위아래로 고개를 든 각도
-    float verticalSpeed;  // 떨어지는 속도
-
-    void Start()
+    [RequireComponent(typeof(CharacterController))]
+    public class SceneWalker : MonoBehaviour
     {
-        controller = GetComponent<CharacterController>();
-        if (cameraTransform == null && Camera.main != null) cameraTransform = Camera.main.transform;
-    }
+        public Transform cameraTransform;      // 자식으로 둔 카메라 (눈높이)
+        public float moveSpeed = 2.5f;         // 걷는 속도 (초당 m)
+        public float runMultiplier = 2f;       // Shift를 누르면 곱해지는 배율
+        public float lookSensitivity = 0.1f;   // 마우스 감도
+        public float gravity = -9.8f;
 
-    void Update()
-    {
-        Keyboard kb = Keyboard.current;
-        Mouse mouse = Mouse.current;
-        if (kb == null || mouse == null) return;
+        CharacterController controller;
+        float pitch;          // 위아래로 고개를 든 각도
+        float verticalSpeed;  // 떨어지는 속도
 
-        // 마우스 고정: 클릭하면 고정, Esc로 해제
-        if (mouse.leftButton.wasPressedThisFrame) Cursor.lockState = CursorLockMode.Locked;
-        if (kb.escapeKey.wasPressedThisFrame) Cursor.lockState = CursorLockMode.None;
-
-        // 둘러보기: 좌우는 몸 전체, 위아래는 카메라만
-        if (Cursor.lockState == CursorLockMode.Locked)
+        void Start()
         {
-            Vector2 delta = mouse.delta.ReadValue() * lookSensitivity;
-            transform.Rotate(0f, delta.x, 0f);
-            pitch = Mathf.Clamp(pitch - delta.y, -80f, 80f);
-            if (cameraTransform != null) cameraTransform.localEulerAngles = new Vector3(pitch, 0f, 0f);
+            controller = GetComponent<CharacterController>();
+            if (cameraTransform == null && Camera.main != null) cameraTransform = Camera.main.transform;
         }
 
-        // 이동: 바라보는 방향 기준 앞뒤, 좌우
-        Vector3 input = Vector3.zero;
-        if (kb.wKey.isPressed) input.z += 1f;
-        if (kb.sKey.isPressed) input.z -= 1f;
-        if (kb.dKey.isPressed) input.x += 1f;
-        if (kb.aKey.isPressed) input.x -= 1f;
+        void Update()
+        {
+            Keyboard kb = Keyboard.current;
+            Mouse mouse = Mouse.current;
+            if (kb == null || mouse == null) return;
 
-        if (kb.upArrowKey.isPressed) input.z += 1f;
-        if (kb.downArrowKey.isPressed) input.z -= 1f;
-        if (kb.rightArrowKey.isPressed) input.x += 1f;
-        if (kb.leftArrowKey.isPressed) input.x -= 1f;
+            // 마우스 고정: 클릭하면 고정, Esc로 해제
+            if (mouse.leftButton.wasPressedThisFrame) Cursor.lockState = CursorLockMode.Locked;
+            if (kb.escapeKey.wasPressedThisFrame) Cursor.lockState = CursorLockMode.None;
 
-        float speed = moveSpeed * (kb.shiftKey.isPressed ? runMultiplier : 1f);
-        Vector3 move = transform.TransformDirection(input.normalized) * speed;
+            // 둘러보기: 좌우는 몸 전체, 위아래는 카메라만
+            if (Cursor.lockState == CursorLockMode.Locked)
+            {
+                Vector2 delta = mouse.delta.ReadValue() * lookSensitivity;
+                transform.Rotate(0f, delta.x, 0f);
+                pitch = Mathf.Clamp(pitch - delta.y, -80f, 80f);
+                if (cameraTransform != null) cameraTransform.localEulerAngles = new Vector3(pitch, 0f, 0f);
+            }
 
-        // 중력: 땅에 닿아 있으면 살짝 눌러 두고, 아니면 떨어짐
-        if (controller.isGrounded && verticalSpeed < 0f) verticalSpeed = -1f;
-        verticalSpeed += gravity * Time.deltaTime;
-        move.y = verticalSpeed;
+            // 이동: 바라보는 방향 기준 앞뒤, 좌우
+            Vector3 input = Vector3.zero;
+            if (kb.wKey.isPressed) input.z += 1f;
+            if (kb.sKey.isPressed) input.z -= 1f;
+            if (kb.dKey.isPressed) input.x += 1f;
+            if (kb.aKey.isPressed) input.x -= 1f;
 
-        controller.Move(move * Time.deltaTime);
+            if (kb.upArrowKey.isPressed) input.z += 1f;
+            if (kb.downArrowKey.isPressed) input.z -= 1f;
+            if (kb.rightArrowKey.isPressed) input.x += 1f;
+            if (kb.leftArrowKey.isPressed) input.x -= 1f;
+
+            float speed = moveSpeed * (kb.shiftKey.isPressed ? runMultiplier : 1f);
+            Vector3 move = transform.TransformDirection(input.normalized) * speed;
+
+            // 중력: 땅에 닿아 있으면 살짝 눌러 두고, 아니면 떨어짐
+            if (controller.isGrounded && verticalSpeed < 0f) verticalSpeed = -1f;
+            verticalSpeed += gravity * Time.deltaTime;
+            move.y = verticalSpeed;
+
+            controller.Move(move * Time.deltaTime);
+        }
     }
 }
