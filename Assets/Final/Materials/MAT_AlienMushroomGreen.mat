@@ -25,6 +25,7 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _BandSoftness: 0.94
     - _Bands: 4
     - _EmissionStrength: 0.35
     - _Gloss: 96

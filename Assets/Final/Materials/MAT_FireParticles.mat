@@ -26,6 +26,7 @@ Material:
     m_Ints: []
     m_Floats:
     - _DstBlend: 1
+    - _EffectType: 1
     - _Intensity: 1.8
     - _Softness: 1.2
     m_Colors:

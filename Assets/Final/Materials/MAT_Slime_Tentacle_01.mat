@@ -16,8 +16,9 @@ Material:
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
-  m_CustomRenderQueue: -1
-  stringTagMap: {}
+  m_CustomRenderQueue: 3000
+  stringTagMap:
+    RenderType: Transparent
   disabledShaderPasses: []
   m_LockedProperties: 
   m_SavedProperties:
@@ -25,13 +26,22 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _BandSoftness: 0.94
     - _Bands: 4
+    - _DstBlend: 10
     - _EmissionStrength: 0
     - _Gloss: 96
+    - _Opacity: 0.7975
+    - _Pattern: 5
+    - _PatternScale: 4
+    - _PatternSeed: 10.461
+    - _SrcBlend: 5
     - _Wrap: 0.45
+    - _ZWrite: 0
     m_Colors:
     - _BaseColor: {r: 0.26107207, g: 0.9, b: 0.25199997, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
+    - _PatternColor: {r: 0.17503196, g: 0.10800001, b: 0.36, a: 0.65}
     - _RimColor: {r: 0.55664325, g: 0.94, b: 0.5512, a: 1}
     - _ShadowColor: {r: 0.04438225, g: 0.153, b: 0.042839997, a: 0.17}
   m_BuildTextureStacks: []

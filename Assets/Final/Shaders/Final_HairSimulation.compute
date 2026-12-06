@@ -1,0 +1,92 @@
+#pragma kernel Initialize
+#pragma kernel Transport
+#pragma kernel Simulate
+#pragma kernel Expand
+RWStructuredBuffer<float4> _Positions;
+RWStructuredBuffer<float4> _GuidePositions;
+RWStructuredBuffer<float4> _GuidePrevious;
+StructuredBuffer<float4> _Rest;
+float4x4 _LocalToWorld,_WorldToLocal,_FrameMotion;
+float _DeltaTime,_TimeValue,_Radius,_Height,_Stiffness,_ShapeRetention;
+float3 _ExternalForce;
+int _Nodes,_Strands,_Followers,_GuideCount;
+float3 WorldRest(uint i){return mul(_LocalToWorld,float4(_Rest[i].xyz,1)).xyz;}
+float3 OutsideScalp(float3 world)
+{
+    float3 local=mul(_WorldToLocal,float4(world,1)).xyz;
+    float h=saturate(local.y/_Height),lean=.075*h*h;
+    float r=_Radius*sqrt(saturate(1-h*h))*(1.02+.12*sin(h*3.14159265))+.008;
+    float2 q=float2(local.x-lean,local.z);float d=length(q);
+    if(local.y>=0&&local.y<_Height&&d<r){q=q/max(d,.0001)*r;local.x=q.x+lean;local.z=q.y;}
+    return mul(_LocalToWorld,float4(local,1)).xyz;
+}
+[numthreads(64,1,1)]
+void Initialize(uint3 id:SV_DispatchThreadID)
+{
+    if(id.x<(uint)_Strands)for(int j=0;j<_Nodes;j++){uint k=id.x*_Nodes+j;_Positions[k]=float4(WorldRest(k),1);}
+    if(id.x<(uint)_GuideCount)for(int node=0;node<_Nodes;node++)
+    {
+        uint k=id.x*_Nodes+node;float4 p=float4(WorldRest(id.x*_Followers*_Nodes+node),1);
+        _GuidePositions[k]=p;_GuidePrevious[k]=p;
+    }
+}
+[numthreads(64,1,1)]
+void Transport(uint3 id:SV_DispatchThreadID)
+{
+    if(id.x>=(uint)_GuideCount)return;
+    for(int j=0;j<_Nodes;j++)
+    {
+        uint k=id.x*_Nodes+j;float4 p=_GuidePositions[k],old=_GuidePrevious[k];
+        // Most body motion is transported directly; the remaining inertia supplies a gentle swish.
+        _GuidePositions[k]=lerp(p,mul(_FrameMotion,p),.84);
+        _GuidePrevious[k]=lerp(old,mul(_FrameMotion,old),.84);
+    }
+}
+[numthreads(64,1,1)]
+void Simulate(uint3 id:SV_DispatchThreadID)
+{
+    if(id.x>=(uint)_GuideCount)return;
+    uint first=id.x*_Nodes,restFirst=id.x*_Followers*_Nodes;
+    _GuidePositions[first]=float4(WorldRest(restFirst),1);
+    float3 root=_Rest[restFirst].xyz;
+    // Wind varies continuously over the scalp instead of randomly for every fiber.
+    float3 wind=float3(sin(_TimeValue*.72+root.x*.6),.08*cos(_TimeValue*.5),cos(_TimeValue*.57+root.z*.6))*.085;
+    for(int j=1;j<_Nodes;j++)
+    {
+        uint k=first+j;float3 p=_GuidePositions[k].xyz,old=_GuidePrevious[k].xyz;
+        float t=(float)j/(_Nodes-1);
+        float3 velocity=(p-old)*exp(-12*_DeltaTime);
+        velocity=clamp(velocity,-.025,.025);
+        float3 next=p+velocity+(float3(0,-1.8,0)+wind+_ExternalForce)*_DeltaTime*_DeltaTime;
+        next=lerp(next,WorldRest(restFirst+j),_Stiffness*_DeltaTime*(1-t*.5));
+        _GuidePrevious[k]=float4(p,1);_GuidePositions[k]=float4(next,1);
+    }
+    for(int iteration=0;iteration<6;iteration++)for(int node=1;node<_Nodes;node++)
+    {
+        uint k=first+node;float3 a=_GuidePositions[k-1].xyz,b=_GuidePositions[k].xyz;
+        float3 restDelta=WorldRest(restFirst+node)-WorldRest(restFirst+node-1);
+        float lengthRest=length(restDelta);
+        b=lerp(b,a+restDelta,_ShapeRetention);
+        float3 delta=b-a,fix=delta*(1-lengthRest/max(length(delta),.00001));
+        if(node==1)b-=fix;else{a+=fix*.4;b-=fix*.6;_GuidePositions[k-1]=float4(a,1);}
+        _GuidePositions[k]=float4(OutsideScalp(b),1);
+    }
+}
+[numthreads(64,1,1)]
+void Expand(uint3 id:SV_DispatchThreadID)
+{
+    if(id.x>=(uint)_Strands)return;
+    uint group=id.x/_Followers,guideFirst=group*_Nodes,restFirst=group*_Followers*_Nodes;
+    for(int j=0;j<_Nodes;j++)
+    {
+        uint k=id.x*_Nodes+j;float t=(float)j/(_Nodes-1);
+        float3 offset=mul((float3x3)_LocalToWorld,_Rest[k].xyz-_Rest[restFirst+j].xyz);
+        float3 guideDisplacement=_GuidePositions[guideFirst+j].xyz-WorldRest(restFirst+j);
+        // Small strand-specific tip response keeps a lock from looking like a single rigid ribbon.
+        float variance=.96+.08*frac(sin(id.x*12.9898)*43758.5453);
+        float3 p=WorldRest(k)+guideDisplacement*variance;
+        p=lerp(p,_GuidePositions[guideFirst+j].xyz+offset,.7);
+        p+=float3(sin(_TimeValue*.8+id.x*.73),0,cos(_TimeValue*.65+id.x*.31))*.0008*t*t;
+        _Positions[k]=float4(j==0?WorldRest(k):OutsideScalp(p),1);
+    }
+}

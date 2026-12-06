@@ -8,6 +8,9 @@ public class Final_SlimePhysics : MonoBehaviour
     public float phase;
     public bool stationary;
     public Vector2 worldMin=new Vector2(-48,-42),worldMax=new Vector2(48,54);
+    public bool stayInsideDiner;
+    public Vector2 indoorMin=new Vector2(-2.4f,-11.1f),indoorMax=new Vector2(7.4f,6.8f);
+    public float EffectiveSpeed=>speed*Final_PlayerController.SlimeSpeedMultiplier;
     Rigidbody rigid;
     Vector3 home,direction,bodyScale;
     float nextHop,lastGround=-10,lastBounce=-10,landSquash;
@@ -27,17 +30,19 @@ public class Final_SlimePhysics : MonoBehaviour
         if(stationary||rigid==null)return;
         Vector3 toHome=home-transform.position;toHome.y=0;
         if(toHome.magnitude>wanderRadius)direction=Vector3.Slerp(direction,toHome.normalized,.09f).normalized;
-        Vector3 ahead=rigid.position+direction*(1+speed*.35f);
-        if(ahead.x<worldMin.x)direction.x=Mathf.Abs(direction.x);
-        if(ahead.x>worldMax.x)direction.x=-Mathf.Abs(direction.x);
-        if(ahead.z<worldMin.y)direction.z=Mathf.Abs(direction.z);
-        if(ahead.z>worldMax.y)direction.z=-Mathf.Abs(direction.z);
+        float activeSpeed=EffectiveSpeed;
+        Vector2 min=stayInsideDiner?indoorMin:worldMin,max=stayInsideDiner?indoorMax:worldMax;
+        Vector3 ahead=rigid.position+direction*(1+activeSpeed*.45f);
+        if(ahead.x<min.x)direction.x=Mathf.Abs(direction.x);
+        if(ahead.x>max.x)direction.x=-Mathf.Abs(direction.x);
+        if(ahead.z<min.y)direction.z=Mathf.Abs(direction.z);
+        if(ahead.z>max.y)direction.z=-Mathf.Abs(direction.z);
         if(Time.time-lastBounce>.32f)
         {
             // 긴 이동 중에도 조금씩 방향을 바꿔 같은 선을 왕복하지 않는다.
             direction=Quaternion.Euler(0,Mathf.Sin(Time.time*.37f+phase)*.3f,0)*direction;
             Vector3 planar=rigid.linearVelocity;planar.y=0;
-            rigid.AddForce(Vector3.ClampMagnitude(direction*speed-planar,acceleration*Time.fixedDeltaTime),ForceMode.VelocityChange);
+            rigid.AddForce(Vector3.ClampMagnitude(direction*activeSpeed-planar,acceleration*Time.fixedDeltaTime),ForceMode.VelocityChange);
         }
         bool grounded=Time.time-lastGround<.1f||Physics.Raycast(transform.position+Vector3.up*.12f,Vector3.down,.28f,~(1<<2),QueryTriggerInteraction.Ignore);
         if(grounded&&Time.time>=nextHop&&hopHeight>.01f)
@@ -51,7 +56,7 @@ public class Final_SlimePhysics : MonoBehaviour
         // 예상치 못한 틈으로 떨어진 경우에만 시작 바닥으로 복귀한다.
         if(rigid.position.y<-5){rigid.position=home+Vector3.up*.1f;rigid.linearVelocity=Vector3.zero;}
         Vector3 bounded=rigid.position;
-        bounded.x=Mathf.Clamp(bounded.x,worldMin.x,worldMax.x);bounded.z=Mathf.Clamp(bounded.z,worldMin.y,worldMax.y);
+        bounded.x=Mathf.Clamp(bounded.x,min.x,max.x);bounded.z=Mathf.Clamp(bounded.z,min.y,max.y);
         if((bounded-rigid.position).sqrMagnitude>.0001f)rigid.position=bounded;
     }
     void LateUpdate()
@@ -60,6 +65,15 @@ public class Final_SlimePhysics : MonoBehaviour
         landSquash=Mathf.MoveTowards(landSquash,0,Time.deltaTime*2.8f);
         float stretch=stationary?1:Mathf.Clamp(1+Mathf.Abs(rigid.linearVelocity.y)*.022f-landSquash,.7f,1.3f);
         body.localScale=Vector3.Scale(bodyScale,new Vector3(1/Mathf.Sqrt(stretch),stretch,1/Mathf.Sqrt(stretch)));
+    }
+    public void Celebrate(Vector3 source)
+    {
+        if(!rigid||stationary)return;
+        Vector3 away=transform.position-source;away.y=0;
+        if(away.sqrMagnitude<.01f)away=transform.forward;
+        direction=away.normalized;
+        rigid.linearVelocity=direction*Mathf.Max(EffectiveSpeed,2)+Vector3.up*4.5f;
+        nextHop=Time.time+.7f;landSquash=.15f;lastBounce=Time.time;
     }
     void OnCollisionEnter(Collision collision){React(collision,true);}
     void OnCollisionStay(Collision collision){React(collision,false);}
@@ -73,7 +87,7 @@ public class Final_SlimePhysics : MonoBehaviour
             Vector3 normal=contact.normal;normal.y=0;normal.Normalize();
             if(Vector3.Dot(direction,normal)<0)direction=Vector3.Reflect(direction,normal).normalized;
             else direction=(direction+normal).normalized;
-            var velocity=rigid.linearVelocity;var bounce=direction*Mathf.Max(.5f,speed);
+            var velocity=rigid.linearVelocity;var bounce=direction*Mathf.Max(.5f,EffectiveSpeed);
             rigid.linearVelocity=new Vector3(bounce.x,Mathf.Max(velocity.y,.3f),bounce.z);
             lastBounce=Time.time;obstacleBounces++;lastObstacle=collision.gameObject.name;
         }
