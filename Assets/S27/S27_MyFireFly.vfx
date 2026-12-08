@@ -702,7 +702,7 @@ MonoBehaviour:
       m_Type:
         m_SerializableType: UnityEngine.Gradient, UnityEngine.CoreModule, Version=0.0.0.0,
           Culture=neutral, PublicKeyToken=null
-      m_SerializableObject: '{"colorKeys":[{"color":{"r":1.0,"g":0.9427492618560791,"b":0.0,"a":1.0},"time":0.0},{"color":{"r":0.9892957210540772,"g":1.0,"b":0.0,"a":1.0},"time":1.0}],"alphaKeys":[{"alpha":0.0,"time":0.0},{"alpha":1.0,"time":0.1911802887916565},{"alpha":0.0,"time":0.4000000059604645},{"alpha":1.0,"time":0.5411764979362488},{"alpha":0.0,"time":0.7441214323043823},{"alpha":1.0,"time":0.8911726474761963},{"alpha":0.0,"time":1.0}],"gradientMode":0}'
+      m_SerializableObject: '{"colorKeys":[{"color":{"r":8.0,"g":7.541994094848633,"b":0.0,"a":1.0},"time":0.0},{"color":{"r":0.9892957210540772,"g":1.0,"b":0.0,"a":1.0},"time":1.0}],"alphaKeys":[{"alpha":0.0,"time":0.0},{"alpha":1.0,"time":0.1911802887916565},{"alpha":0.0,"time":0.4000000059604645},{"alpha":1.0,"time":0.5411764979362488},{"alpha":0.0,"time":0.7441214323043823},{"alpha":1.0,"time":0.8911726474761963},{"alpha":0.0,"time":1.0}],"gradientMode":0}'
     m_Space: -1
   m_Property:
     name: Color
@@ -3192,7 +3192,7 @@ MonoBehaviour:
       m_Type:
         m_SerializableType: UnityEngine.Vector3, UnityEngine.CoreModule, Version=0.0.0.0,
           Culture=neutral, PublicKeyToken=null
-      m_SerializableObject: '{"x":0.8571444749832153,"y":1.0,"z":0.0}'
+      m_SerializableObject: '{"x":6.857155799865723,"y":8.0,"z":0.0}'
     m_Space: -1
   m_Property:
     name: _Color
