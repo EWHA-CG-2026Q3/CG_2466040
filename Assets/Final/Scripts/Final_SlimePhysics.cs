@@ -9,6 +9,7 @@ public class Final_SlimePhysics : MonoBehaviour
     public bool stationary;
     public Vector2 worldMin=new Vector2(-48,-42),worldMax=new Vector2(48,54);
     public bool stayInsideDiner;
+    public bool preferOutsideDiner;
     public Vector2 indoorMin=new Vector2(-2.4f,-11.1f),indoorMax=new Vector2(7.4f,6.8f);
     public float EffectiveSpeed=>speed*Final_PlayerController.SlimeSpeedMultiplier;
     Rigidbody rigid;
@@ -33,6 +34,15 @@ public class Final_SlimePhysics : MonoBehaviour
         float activeSpeed=EffectiveSpeed;
         Vector2 min=stayInsideDiner?indoorMin:worldMin,max=stayInsideDiner?indoorMax:worldMax;
         Vector3 ahead=rigid.position+direction*(1+activeSpeed*.45f);
+        // 실외 개체는 건물 앞을 가로지르려 할 때 벽 안쪽 대신 가장 가까운 바깥으로 돈다.
+        if(preferOutsideDiner && ahead.x>-4.5f && ahead.x<10.5f && ahead.z>-13.5f && ahead.z<9.3f)
+        {
+            Vector3 p=rigid.position;
+            float left=p.x+4.5f,right=10.5f-p.x,back=p.z+13.5f,front=9.3f-p.z;
+            float nearest=Mathf.Min(left,right,back,front);
+            Vector3 escape=nearest==left?Vector3.left:nearest==right?Vector3.right:nearest==back?Vector3.back:Vector3.forward;
+            direction=Vector3.Slerp(direction,escape,.35f).normalized;
+        }
         if(ahead.x<min.x)direction.x=Mathf.Abs(direction.x);
         if(ahead.x>max.x)direction.x=-Mathf.Abs(direction.x);
         if(ahead.z<min.y)direction.z=Mathf.Abs(direction.z);
