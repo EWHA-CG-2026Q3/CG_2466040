@@ -19,6 +19,7 @@ Shader "Final/Crystal HalfLambert Rim"
    #pragma vertex vert
    #pragma fragment frag
    #pragma multi_compile _ _ADDITIONAL_LIGHTS
+   #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
    #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
    #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
    TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
@@ -44,8 +45,9 @@ Shader "Final/Crystal HalfLambert Rim"
     float3 base=SAMPLE_TEXTURE2D(_BaseMap,sampler_BaseMap,i.uv).rgb*_BaseColor.rgb;
     float ao=SAMPLE_TEXTURE2D(_OcclusionMap,sampler_OcclusionMap,i.uv).g;
     float3 col=SampleSH(n)*base*ao+CalculateLight(GetMainLight(),n,view,base);
-    #ifdef _ADDITIONAL_LIGHTS
-    uint count=GetAdditionalLightsCount();for(uint a=0;a<count;a++)col+=CalculateLight(GetAdditionalLight(a,i.world),n,view,base);
+    #if defined(_ADDITIONAL_LIGHTS) || USE_CLUSTER_LIGHT_LOOP
+    InputData inputData=(InputData)0;inputData.positionWS=i.world;inputData.normalizedScreenSpaceUV=GetNormalizedScreenSpaceUV(i.p);
+    uint count=GetAdditionalLightsCount();LIGHT_LOOP_BEGIN(count) col+=CalculateLight(GetAdditionalLight(lightIndex,i.world),n,view,base);LIGHT_LOOP_END
     #endif
     float rim=pow(1-saturate(dot(n,view)),_RimPower);
     float pulse=.85+.15*sin(_Time.y*1.4+i.world.y*5);

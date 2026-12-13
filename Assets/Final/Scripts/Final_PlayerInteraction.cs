@@ -31,6 +31,6 @@ public class Final_PlayerInteraction:MonoBehaviour
         var style=new GUIStyle(GUI.skin.label){fontSize=Mathf.Max(14,Screen.height/55),alignment=TextAnchor.MiddleCenter};
         if(player&&!player.LookCaptured&&!player.SettingsOpen){GUI.Label(new Rect(0,Screen.height*.45f,Screen.width,50),"화면 클릭 · 마우스로 둘러보기",style);}
         if(nearest){GUI.color=new Color(.75f,1,.88f);GUI.Label(new Rect(0,Screen.height*.83f,Screen.width,45),"[E]  "+nearest.label,style);}
-        GUI.color=new Color(1,1,1,.65f);GUI.Label(new Rect(0,Screen.height-42,Screen.width,30),"WASD  이동    마우스  시선    휠  이동 속도    W / Space  점프    E / F  상호작용    F1  설정    Esc  마우스 해제",style);GUI.color=Color.white;
+        GUI.color=new Color(1,1,1,.65f);GUI.Label(new Rect(0,Screen.height-42,Screen.width,30),"WASD  이동    마우스  시선    휠  이동 속도    W / Space  점프    E / F  상호작용    C  CCTV    F1  설정    Esc  마우스 해제",style);GUI.color=Color.white;
     }
 }

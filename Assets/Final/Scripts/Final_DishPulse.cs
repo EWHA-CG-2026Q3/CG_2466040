@@ -10,6 +10,8 @@ public class Final_DishPulse:MonoBehaviour
     public ParticleSystem idleParticles;
     public Light receiverLight;
     [Min(.1f)]public float chargeSeconds=1.35f,beamSeconds=1;
+    public bool automaticPulse=true;
+    [Min(2.5f)]public float automaticInterval=4;
     public float rimRadius=1.27f,beamLength=7,clickDistance=18;
     public Phase CurrentPhase{get;private set;}
     public float CurrentRadius{get;private set;}
@@ -22,7 +24,9 @@ public class Final_DishPulse:MonoBehaviour
     Final_OpeningSequence opening;
     Final_PlayerController player;
     Camera cameraView;
-    float started=-1000;
+    float started=-1000,nextAutomatic;
+    public int AutomaticActivations{get;private set;}
+    void OnEnable(){nextAutomatic=Time.time+Mathf.Max(2.5f,automaticInterval);}
     bool previousCapture;
     void Awake()
     {
@@ -39,7 +43,12 @@ public class Final_DishPulse:MonoBehaviour
     public bool TryFire(Ray ray){return MatchesRay(ray)&&TryActivate();}
     public bool TryActivate()
     {
-        if(Busy||!CanUse())return false;
+        if(!CanUse())return false;
+        return BeginPulse();
+    }
+    bool BeginPulse()
+    {
+        if(Busy)return false;
         started=Time.time;CurrentPhase=Phase.Charging;Activations++;ApplyElapsed(0);return true;
     }
     void Update()
@@ -56,6 +65,11 @@ public class Final_DishPulse:MonoBehaviour
         }
         previousCapture=captured;
         if(Busy)ApplyElapsed(Time.time-started);
+        if(automaticPulse&&Time.time>=nextAutomatic)
+        {
+            if(BeginPulse())AutomaticActivations++;
+            nextAutomatic=Time.time+Mathf.Max(automaticInterval,chargeSeconds+beamSeconds+.1f);
+        }
     }
     public void ApplyElapsed(float elapsed)
     {

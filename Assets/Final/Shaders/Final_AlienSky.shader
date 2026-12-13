@@ -21,6 +21,7 @@ Shader "Final/Alien Violet Sky"
  #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
  float4 _Horizon,_Zenith,_Nebula,_AuroraMint,_AuroraCyan,_AuroraViolet;
  float _AuroraStrength,_AuroraSpeed,_AuroraTimeOffset;
+ float _FinalIndoorStarStillness;
  struct A{float4 p:POSITION;};struct V{float4 p:SV_POSITION;float3 d:TEXCOORD0;};
  V vert(A i){V o;o.p=TransformObjectToHClip(i.p.xyz);o.d=i.p.xyz;return o;}
  float NoiseHash(float2 p){return frac(sin(dot(p,float2(127.1,311.7)))*43758.5453);}
@@ -62,6 +63,7 @@ Shader "Final/Alien Violet Sky"
   float hash=frac(sin(dot(cell,float3(127.1,311.7,74.7)))*43758.5453);
   float star=pow(saturate(1-length(f.xy)*13),4)*step(.965,hash);
   float twinkle=.75+.25*sin(_Time.y*(.4+hash*.4)+hash*100);
+  twinkle=lerp(twinkle,.85,saturate(_FinalIndoorStarStillness));
   sky+=float3(.72,.86,1)*star*twinkle*step(0,d.y)*1.5;
   return half4(sky,1);
  }

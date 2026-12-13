@@ -34,7 +34,7 @@ public class Final_PlayerController : MonoBehaviour
     {
         controller=GetComponent<CharacterController>();
         if(!view&&Camera.main)view=Camera.main.transform;
-        if(view)pitch=Mathf.DeltaAngle(0,view.eulerAngles.x);
+        if(view)pitch=Mathf.DeltaAngle(0,view.IsChildOf(transform)?view.localEulerAngles.x:view.eulerAngles.x);
         transform.rotation=Quaternion.Euler(0,transform.eulerAngles.y,0);
         if(view)view.localRotation=Quaternion.Euler(pitch,0,0);
         CaptureMouse(true);

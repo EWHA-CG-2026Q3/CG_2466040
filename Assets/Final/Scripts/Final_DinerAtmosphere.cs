@@ -14,14 +14,18 @@ public class Final_DinerAtmosphere : MonoBehaviour
     public float Presence {get;private set;}
     public int EntranceBursts {get;private set;}
     float lastEntrance=-100;
+    float previousStarStillness;
     float[] baseIntensities;
     bool wasInside,wasInteractive;
     Camera view;
     Final_OpeningSequence opening;
+    static readonly int StarStillnessProperty=Shader.PropertyToID("_FinalIndoorStarStillness");
     static readonly int PresenceProperty=Shader.PropertyToID("Presence");
 
     void OnEnable()
     {
+        previousStarStillness=Shader.GetGlobalFloat(StarStillnessProperty);
+        Shader.SetGlobalFloat(StarStillnessProperty,0);
         view=Camera.main;opening=FindFirstObjectByType<Final_OpeningSequence>();
         baseIntensities=new float[neonLights==null?0:neonLights.Length];
         for(int i=0;i<baseIntensities.Length;i++)if(neonLights[i])baseIntensities[i]=neonLights[i].intensity;
@@ -44,6 +48,7 @@ public class Final_DinerAtmosphere : MonoBehaviour
         float target=EvaluatePresence(eye);
         Presence=Mathf.MoveTowards(Presence,target,Mathf.Max(0,deltaTime)/Mathf.Max(.05f,transitionSeconds));
         if(jellyBubbles&&jellyBubbles.HasFloat(PresenceProperty))jellyBubbles.SetFloat(PresenceProperty,Presence);
+        Shader.SetGlobalFloat(StarStillnessProperty,Presence);
         bool inside=roomBounds&&(roomBounds.ClosestPoint(eye)-eye).sqrMagnitude<.000001f;
         // CCTV의 순간적인 시점 전환은 입장으로 취급하지 않는다.
         bool atDoor=entrance&&Mathf.Abs(eye.x-entrance.position.x)<2.2f&&Mathf.Abs(eye.z-entrance.position.z)<1.6f;
@@ -62,6 +67,7 @@ public class Final_DinerAtmosphere : MonoBehaviour
     }
     void OnDisable()
     {
+        Shader.SetGlobalFloat(StarStillnessProperty,previousStarStillness);
         if(jellyBubbles&&jellyBubbles.HasFloat(PresenceProperty))jellyBubbles.SetFloat(PresenceProperty,0);
         if(baseIntensities==null)return;
         for(int i=0;i<baseIntensities.Length;i++)if(neonLights[i])neonLights[i].intensity=baseIntensities[i];

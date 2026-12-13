@@ -17,10 +17,13 @@ public class Final_RequirementLabel : MonoBehaviour
     static readonly System.Collections.Generic.List<Rect> occupied=new System.Collections.Generic.List<Rect>();
     static int lastLayoutFrame=-1;
     static EventType layoutEvent;
+    public static bool reviewMode;
+    public static Final_RequirementLabel[] reviewFocus;
     static int lastToggleFrame = -1;  // 한 프레임에 한 번만 바뀌도록
 
     void Update()
     {
+        if(reviewMode)return;
         if (Keyboard.current != null && Keyboard.current.lKey.wasPressedThisFrame
             && lastToggleFrame != Time.frameCount)
         {
@@ -33,6 +36,7 @@ public class Final_RequirementLabel : MonoBehaviour
     void OnGUI()
     {
         if (!show) return;
+        if(reviewMode&&reviewFocus!=null&&System.Array.IndexOf(reviewFocus,this)<0)return;
         Camera cam = Camera.main;
         if (cam == null) return;
 
